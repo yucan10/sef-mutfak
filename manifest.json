@@ -1,0 +1,15 @@
+{
+  "name": "ŞEF — Aile & Davet Mutfak Uzmanı",
+  "short_name": "ŞEF Mutfak",
+  "description": "Balıkesir, Marmara, Ege ve Dünya mutfağı; besin bilimi, menü, davet, stok ve bütçe asistanı",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f3ec",
+  "theme_color": "#1e352a",
+  "lang": "tr",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

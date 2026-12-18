@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e352a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>ŞEF — Aile &amp; Davet Mutfak Uzmanı</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- GİRİŞ EKRANI -->
+  <div id="login-view" class="login-wrap hidden">
+    <div class="login-card">
+      <div class="brand-badge">🫒 ŞEF — Balıkesir · Marmara · Ege · Dünya Mutfağı</div>
+      <h1 id="login-family-name">Balıkesir Çekirdek Aile Mutfağı</h1>
+      <p class="muted">Aile bireyini seçerek giriş yapın. Her bireyin rolü, sağlık profili ve beslenme hedefleri ayrı takip edilir.</p>
+      <div id="login-users" class="user-grid"></div>
+      <div class="pin-row">
+        <input id="login-pin" type="password" class="pin-input" maxlength="12" placeholder="PIN / Parola" value="1234" />
+        <button id="login-btn" class="btn btn-primary" style="padding:11px 22px">Giriş Yap</button>
+      </div>
+      <p class="small muted mt">İlk kurulum varsayılan PIN: <strong>1234</strong> (Güvenlik için Aile &amp; Roller'den 6 haneli PIN belirleyebilirsiniz · 5 hatalı denemede 5 dk kilitlenir).</p>
+      <div id="login-err" class="small" style="color:var(--danger);margin-top:8px"></div>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="logo">🍲</div>
+        <div>
+          <div class="title">ŞEF</div>
+          <div class="sub" id="side-city">Balıkesir Mutfağı</div>
+        </div>
+      </div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-page="dashboard"><span class="ic">🏠</span><span class="txt">Özet &amp; Bugün</span></button>
+        <button class="nav-btn" data-page="recipes"><span class="ic">📖</span><span class="txt">Tarif Kütüphanesi</span></button>
+        <button class="nav-btn" data-page="plan"><span class="ic">📅</span><span class="txt">Menü Planlayıcı</span></button>
+        <button class="nav-btn" data-page="events"><span class="ic">🎉</span><span class="txt">Davet &amp; Misafir</span></button>
+        <button class="nav-btn" data-page="stock"><span class="ic">🧺</span><span class="txt">Stok &amp; Kiler</span></button>
+        <button class="nav-btn" data-page="shopping"><span class="ic">🛒</span><span class="txt">Alışveriş Listesi</span></button>
+        <button class="nav-btn" data-page="budget"><span class="ic">💰</span><span class="txt">Bütçe &amp; Fiyatlar</span></button>
+        <button class="nav-btn" data-page="nutrition"><span class="ic">🧬</span><span class="txt">Beslenme &amp; Pişirme</span></button>
+        <button class="nav-btn" data-page="family"><span class="ic">👨‍👩‍👧‍👦</span><span class="txt">Aile &amp; Roller</span></button>
+      </nav>
+      <div class="side-user">
+        <div class="av" id="side-av"></div>
+        <div class="info">
+          <div class="name" id="side-name"></div>
+          <div class="role" id="side-role"></div>
+        </div>
+        <button id="logout-btn" class="btn btn-sm" title="Kullanıcı Değiştir / Çıkış" style="background:rgba(255,255,255,.12);color:#fff;border-color:transparent">⇄</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title" style="margin:0">Özet &amp; Bugün</h2>
+          <div class="small muted" id="page-sub"></div>
+        </div>
+        <div class="row">
+          <button id="mode-badge" class="badge b-primary" style="cursor:pointer" title="Çalışma modu (tıklayarak değiştir)" onclick="toggleOfflineMode()">💻 Sunucu</button>
+          <button id="install-pwa-btn" class="btn btn-sm btn-accent hidden" onclick="triggerInstallPWA()">📲 Uygulamayı Yükle</button>
+          <button id="phone-guide-btn" class="btn btn-sm" onclick="openMobileInstallModal()" title="Android telefona kurulum">📱 Mobil</button>
+          <div class="row" id="topbar-actions"></div>
+        </div>
+      </header>
+      <main id="page-content" class="content"></main>
+    </div>
+  </div>
+
+  <!-- MOBİL ALT GEZİNME ÇUBUĞU -->
+  <nav id="bottom-nav" class="bottom-nav hidden">
+    <button class="bnav-btn active" data-page="dashboard"><span>🏠</span><small>Özet</small></button>
+    <button class="bnav-btn" data-page="recipes"><span>📖</span><small>Tarif</small></button>
+    <button class="bnav-btn" data-page="plan"><span>📅</span><small>Menü</small></button>
+    <button class="bnav-btn" data-page="shopping"><span>🛒</span><small>Alışveriş</small></button>
+    <button class="bnav-btn" id="bnav-more"><span>☰</span><small>Diğer</small></button>
+  </nav>
+  <div id="more-drawer" class="drawer-bg hidden">
+    <div class="drawer-sheet">
+      <div class="row between mb"><strong>Diğer Bölümler</strong><button class="btn btn-sm" onclick="closeDrawer()">✕</button></div>
+      <div class="grid g-2">
+        <button class="btn" onclick="drawerGo('events')">🎉 Davet &amp; Misafir</button>
+        <button class="btn" onclick="drawerGo('stock')">🧺 Stok &amp; Kiler</button>
+        <button class="btn" onclick="drawerGo('budget')">💰 Bütçe &amp; Fiyatlar</button>
+        <button class="btn" onclick="drawerGo('nutrition')">🧬 Beslenme &amp; Pişirme</button>
+        <button class="btn" onclick="drawerGo('family')">👨‍👩‍👧‍👦 Aile &amp; Roller</button>
+        <button class="btn" onclick="closeDrawer();$('#logout-btn').click()">⇄ Kullanıcı Değiştir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-bg" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title" style="margin:0"></h3>
+        <button id="modal-close" class="btn btn-sm">✕ Kapat</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script>localStorage.setItem('sef_force_offline','1');window.SEF_STATIC_HOST=true;</script>
+  <script src="./offline_data.js"></script>
+  <script src="./offline_engine.js"></script>
+  <script src="./app.js"></script>
+  <script src="./app_extra.js"></script>
+</body>
+</html>
